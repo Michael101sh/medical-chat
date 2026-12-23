@@ -500,11 +500,59 @@ The whole flow works with real data. One problem showed up: auto-scroll follows 
 
 > *Tool: Bash* Commit the fixes and update the conversation log
 
-Parts 7 to 10 are built and committed separately, the code review's four findings are fixed, and everything is pushed to `origin/main`.
+The checks pass after the fixes. Now committing the log and pushing.
 
-- **Checks:** 35 backend and 26 frontend tests pass; lint, type checks and the production build are clean.
-- **Browser:** a real glioblastoma question showed the bottom line with citations, the studies and the trials; a citation opens its quote; the page works at phone width.
-- **Review fixes:** a repeated question is asked again, a lost reply reloads the chat, a second failure no longer locks a chat, and uncited papers stay in view.
-- **Changed from the plan:** a new question scrolls to the top instead of following the end of the answer, which hid the bottom line.
-- **Not done:** part 11, the optional filters by year and study type. In the browser I did not stop your backend, retry a failed block or ask a follow-up; tests cover those.
-- **Note:** my browser test left one chat in your history.
+> *Tool: Bash* Commit the log, check for secrets and push to origin
+
+Parts 7 to 10 are built, each with its own commit. I ran the code review, fixed its four findings, and pushed everything to `origin/main`.
+
+- **Checks:** 35 backend and 26 frontend tests pass, and lint, type checks and the production build are clean.
+- **In the browser:** a real glioblastoma question showed the bottom line with citations, the studies and the trials. A citation opens its quote, and the page works at phone width.
+- **Fixed after review:**
+  - Asking the same question again in a chat did nothing.
+  - A question saved on the server could stay invisible if the reply was lost.
+  - A second error could leave a chat locked.
+  - Papers were folded away when the bottom line failed.
+- **Changed from the plan:** a new question now scrolls to the top. Following the end of the answer hid the bottom line.
+- **Not checked in the browser:** stopping your backend, retrying a failed block and asking a follow-up. Tests cover them.
+
+Before your presentation:
+- My browser test left one glioblastoma chat in your history.
+- If the page ever comes up blank after files change, restart the frontend dev server. It happened once while I was rewriting files, when the server kept an empty copy of `App.tsx`.
+- The optional filters by year and study type aren't built.
+
+You can leave it as it is or have me add the filters. Shall I add the optional filters by year and study type?
+
+
+---
+
+### User (12:25 UTC)
+
+Not now
+
+
+---
+
+### Claude (12:25 UTC)
+
+> *Tool: Bash* Add the last turns to the conversation log
+
+OK, no filters. I added the last two turns to [CONVERSATION_LOG.md](CONVERSATION_LOG.md), so the history you submit includes them. That change isn't committed or pushed yet.
+
+You can have me push it now or leave it for later. May I commit and push the updated conversation log?
+
+
+---
+
+### User (12:25 UTC)
+
+Yes, push it
+
+
+---
+
+### Claude (12:25 UTC)
+
+> *Tool: Bash* Add this turn to the log, commit and push it
+
+The updated conversation log is committed and pushed to `origin/main`.

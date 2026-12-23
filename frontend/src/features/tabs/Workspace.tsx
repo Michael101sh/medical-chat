@@ -26,7 +26,7 @@ export function Workspace() {
   // The server has no chat until its first question, so there is nothing to request.
   // A full list may leave out old chats, so then we ask anyway, as we do if the list failed to load.
   const isNew =
-    listLoading || (listLoaded && chats.length < CHAT_LIST_LIMIT && !chats.some((chat) => chat.id === tabs.active))
+    listLoading || (listLoaded && chats.length < CHAT_LIST_LIMIT && !chats.some((chat) => chat.id === active))
 
   const select = (id: string) => navigate(`/chat/${id}`)
 

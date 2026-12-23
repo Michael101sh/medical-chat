@@ -90,6 +90,16 @@ describe('tabs', () => {
     expect(tabs().getAllByRole('button', { name: /^Close/ })).toHaveLength(1)
   })
 
+  it('does not request a new chat opened from a saved one', async () => {
+    show(`/chat/${SAVED}`)
+    await tabs().findByRole('button', { name: 'Saved chat' })
+
+    await userEvent.click(tabs().getByRole('button', { name: 'Open a new chat' }))
+
+    const chatRequests = vi.mocked(fetch).mock.calls.map(([url]) => url).filter((url) => url !== '/api/chats')
+    expect(chatRequests).toEqual([`/api/chats/${SAVED}`])
+  })
+
   it('does not ask the server about a chat until it has a question', async () => {
     // An empty tab saved earlier, as well as a new one
     localStorage.setItem('tabs', JSON.stringify({ open: [EMPTY], active: EMPTY }))

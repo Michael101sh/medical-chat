@@ -3,6 +3,9 @@ import { listChats } from './client'
 import { RECOVER_MS } from './polling'
 import { queryKeys } from './queryKeys'
 
+/** The server returns at most this many chats, newest first. */
+export const CHAT_LIST_LIMIT = 100
+
 export function useChats() {
   return useQuery({
     queryKey: queryKeys.chats,

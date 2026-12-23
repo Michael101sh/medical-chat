@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useChats } from '../../api/useChats'
+import { CHAT_LIST_LIMIT, useChats } from '../../api/useChats'
 import { ChatView } from '../chat/ChatView'
 import { ChatHistory } from './ChatHistory'
 import { TabBar } from './TabBar'
@@ -7,11 +7,16 @@ import { useTabs } from './useTabs'
 
 /** History on the side, open chats as tabs, and the chat of the shown tab. */
 export function Workspace() {
-  const { data: chats = [] } = useChats()
+  const { data: chats = [], isPending: listLoading, isSuccess: listLoaded } = useChats()
   const tabs = useTabs()
   // Only matters on narrow screens, where the history is behind a button
   const [showHistory, setShowHistory] = useState(false)
   const titleOf = (id: string) => chats.find((chat) => chat.id === id)?.title ?? 'New chat'
+
+  // The server has no chat until its first question, so there is nothing to request.
+  // A full list may leave out old chats, so then we ask anyway, as we do if the list failed to load.
+  const isNew =
+    listLoading || (listLoaded && chats.length < CHAT_LIST_LIMIT && !chats.some((chat) => chat.id === tabs.active))
 
   function openFromHistory(id: string) {
     tabs.select(id)
@@ -42,7 +47,7 @@ export function Workspace() {
           onClose={tabs.close}
           onAdd={tabs.add}
         />
-        <ChatView key={tabs.active} chatId={tabs.active} />
+        <ChatView key={tabs.active} chatId={tabs.active} isNew={isNew} listLoading={listLoading} />
       </main>
     </div>
   )

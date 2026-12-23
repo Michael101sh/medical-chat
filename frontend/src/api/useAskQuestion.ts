@@ -10,6 +10,10 @@ export function useAskQuestion(chatId: string) {
     mutationFn: ({ id, question }: { id: string; question: string }) => askQuestion(chatId, id, question),
     onSuccess: (turn) => saveTurn(client, turn),
     // The question may have been saved although the reply was lost
-    onError: () => client.invalidateQueries({ queryKey: queryKeys.chat(chatId) }),
+    onError: () => {
+      // The list is what tells a new chat that the server has it after all
+      void client.invalidateQueries({ queryKey: queryKeys.chats })
+      void client.invalidateQueries({ queryKey: queryKeys.chat(chatId) })
+    },
   })
 }

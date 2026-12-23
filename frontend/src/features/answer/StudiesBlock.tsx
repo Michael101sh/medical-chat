@@ -26,17 +26,13 @@ export function StudiesBlock({ turnId, block, selected }: Props) {
       {block.status === 'running' && block.items.length === 0 && <Waiting>Looking for papers</Waiting>}
       {block.status === 'empty' && <p className="text-muted text-sm">No studies to show.</p>}
       {block.status === 'failed' && <p className="text-fail text-sm">{block.message}</p>}
-      {cited.length > 0 ? list(cited) : block.status === 'running' && list(others)}
-      {block.status === 'done' &&
-        others.length > 0 &&
-        (
-          <details className="mt-1">
-            <summary className="text-muted cursor-pointer text-sm">
-              {cited.length > 0 ? 'Also reviewed' : 'Reviewed, not cited'} ({others.length})
-            </summary>
-            {list(others)}
-          </details>
-        )}
+      {cited.length === 0 ? list(others) : list(cited)}
+      {cited.length > 0 && others.length > 0 && (
+        <details className="mt-1">
+          <summary className="text-muted cursor-pointer text-sm">Also reviewed ({others.length})</summary>
+          {list(others)}
+        </details>
+      )}
     </section>
   )
 }

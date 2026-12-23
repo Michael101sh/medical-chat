@@ -67,6 +67,12 @@ describe('AnswerView', () => {
     expect(fetch.mock.calls[0][1]?.body).toBe(JSON.stringify({ target: 'trials' }))
   })
 
+  it('keeps the papers in view when nothing cites them', () => {
+    show(makeTurn({ studies: { status: 'done', message: null, items: [study('1', null)] } }))
+    expect(screen.getByText('Paper 1')).toBeTruthy()
+    expect(screen.queryByText(/Also reviewed/)).toBeNull()
+  })
+
   it('warns about an old list and about an answer with no citations', () => {
     show(makeTurn({ trials: { ...makeTurn().trials, stale: true, fetched_at: '2026-01-01T00:00:00Z' } }))
     expect(screen.getByText(/This list is from/)).toBeTruthy()

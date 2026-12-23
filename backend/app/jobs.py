@@ -34,7 +34,11 @@ class Jobs:
             await self.pipeline.run(turn, refresh_trials=refresh_trials)
         except Exception:
             log.exception("turn %s failed", turn.id)
-            await self._fail_unfinished(turn.id)
+            try:
+                await self._fail_unfinished(turn.id)
+            except Exception:
+                # The chat must still be released, or it refuses every new question
+                log.exception("could not mark turn %s as failed", turn.id)
         await self.store.finish(turn.id)
 
     async def retry(self, turn_id: str, target: RetryTarget) -> Turn | None:

@@ -23,6 +23,8 @@ export function Composer({ chatId, busy }: Props) {
     } catch {
       return // the message is shown below, and the text stays in the box
     }
+    // The same words asked again later are a new question
+    lastSent.current = null
     // Removed from storage first: this still runs if the user has moved to another tab
     removeDraft(chatId)
     setDraft('')

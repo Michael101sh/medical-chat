@@ -24,6 +24,18 @@ describe('Composer', () => {
     expect(localStorage.getItem('draft:c1')).toBeNull()
   })
 
+  it('treats the same words asked again as a new question', async () => {
+    const fetch = fakeFetch([202, makeTurn()])
+    show()
+
+    await userEvent.type(box(), 'Does it help?{Enter}')
+    await waitFor(() => expect(box().value).toBe(''))
+    await userEvent.type(box(), 'Does it help?{Enter}')
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2))
+
+    expect(fetch.mock.calls[1][1]?.body).not.toBe(fetch.mock.calls[0][1]?.body)
+  })
+
   it('keeps one draft per chat across a reload', async () => {
     const first = show()
     await userEvent.type(box(), 'unsent')

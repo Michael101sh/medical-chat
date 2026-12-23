@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { saveTurn } from './chatCache'
 import { askQuestion } from './client'
+import { queryKeys } from './queryKeys'
 
 export function useAskQuestion(chatId: string) {
   const client = useQueryClient()
@@ -8,5 +9,7 @@ export function useAskQuestion(chatId: string) {
     mutationKey: ['ask'],
     mutationFn: ({ id, question }: { id: string; question: string }) => askQuestion(chatId, id, question),
     onSuccess: (turn) => saveTurn(client, turn),
+    // The question may have been saved although the reply was lost
+    onError: () => client.invalidateQueries({ queryKey: queryKeys.chat(chatId) }),
   })
 }

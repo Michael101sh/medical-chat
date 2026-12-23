@@ -334,4 +334,86 @@ A good order to read it in, following one question from start to finish:
 8. [db/store.py](backend/app/db/store.py) and [models/](backend/app/models/): what is stored
 9. [tests/](backend/tests/): what is checked
 
-The prompts and the ranking weights in [search/study_types.py](backend/app/search/study_types.py) are judgment calls, so they're the ones I'd look at most closely. Tell me anything you want changed.
+The prompts and the ranking weights in [search/study_types.py](backend/app/search/study_types.py) are judgment calls, so I'd look at those most closely. Tell me anything you want changed.
+
+When you're done, you can ask for the commits, changes, or both. When you've reviewed, shall we go on with the plan?
+
+
+---
+
+### User (12:03 UTC)
+
+Do step 1, then stop: Commit the backend and plan in six local commits, no push
+
+
+---
+
+### Claude (12:03 UTC)
+
+> *Tool: Bash* Show git status, recent history and branch
+
+> *Tool: Bash* Mark parts done in the plan and make the six commits
+
+> *Tool: Bash* Add this turn to the conversation log
+
+The six commits are made on `main`, and nothing is pushed:
+
+1. `8b7b2ef` Add the plan and the AI conversation logs
+2. `f60efc0` Add settings, data models and storage
+3. `a6db697` Add paper search and the Claude steps
+4. `44b19ff` Add the trials client with retries and cache
+5. `7239b7b` Add the answer pipeline, background jobs and REST API
+6. `1ac34f4` Add backend unit tests and the search check
+
+`.env`, the virtual environments and `node_modules` aren't tracked. [PLAN.md](PLAN.md) now marks parts 1 to 5 as done.
+
+Two kinds of change are still uncommitted:
+- `frontend/package.json` and `package-lock.json`, which belong with part 6
+- this turn's entry in [CONVERSATION_LOG.md](CONVERSATION_LOG.md), which can go with the next commit
+
+I stopped here, as you asked. You can have me start part 6 or keep reviewing. Shall I start part 6, the page basics?
+
+
+---
+
+### User (12:11 UTC)
+
+Do step 6, then stop: Page basics: Tailwind, API client, polling, error tracking
+
+
+---
+
+### Claude (12:11 UTC)
+
+> *Tool: Bash* Read the frontend files and the page design in the plan
+
+> *Tool: Bash* Write the frontend config, theme, API client and components
+
+> *Tool: Bash* Write frontend tests, then run tests, types and lint
+
+> *Tool: Bash* Build the frontend and check the dev server
+
+> *Tool: preview_start* 
+
+> *Tool: browser_batch* 
+
+> *Tool: Bash* Update the plan status and the conversation log
+
+Part 6 is built and not committed. 13 frontend tests pass, and the type check, lint and production build are clean. In the browser the page loads with no console errors.
+
+| Where | What is in it |
+|---|---|
+| [api/](frontend/src/api/) | Response types, request functions, TanStack Query hooks, polling, failed blocks |
+| [lib/](frontend/src/lib/) | Error tracking through `console.log` |
+| [components/](frontend/src/components/) | Header, connection notice, crash screen |
+| [index.css](frontend/src/index.css) | Tailwind and the colors and fonts |
+| [test/](frontend/src/test/) | Shared test helpers |
+
+The page itself is only a header and an empty state for now. Asking a question and seeing the answer come in parts 7 and 8.
+
+- **Polling:** every 0.7 seconds while an answer is being built, then it stops. After an error it tries again every 3 seconds.
+- **Error tracking:** logs failed requests, failed blocks and page crashes, never the question text.
+- **Look:** violet for actions and pink kept for citations, after a stained pathology slide, with a serif for reading answers. It uses system fonts, so nothing is downloaded.
+- **Not checked in the browser:** the "cannot reach the server" note, because that means stopping your backend. A test covers it.
+
+I added the `components/` folder to the layout in [PLAN.md](PLAN.md).

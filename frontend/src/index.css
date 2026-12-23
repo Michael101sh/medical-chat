@@ -1,10 +1,45 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
+@import 'tailwindcss';
+
+/*
+  Colors come from the pathology lab: the hematoxylin violet and eosin pink of a stained slide.
+  Violet is for actions, pink only for citations, so evidence is easy to find.
+  Answers are set in a serif for reading; the rest of the page in the system sans.
+*/
+@theme {
+  --color-ground: #f3f5f6;
+  --color-surface: #ffffff;
+  --color-ink: #172129;
+  --color-muted: #55656f;
+  --color-line: #d6dee2;
+  --color-stain: #43357a;
+  --color-cite: #a82e5b;
+  --color-warn: #7a4f00;
+  --color-warn-ground: #fff3d6;
+  --color-fail: #9c1f26;
+
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-reading: 'Sitka Text', Charter, 'Bitstream Charter', Cambria, Georgia, serif;
 }
 
-main {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 32px 16px;
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-ground text-ink font-sans antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-stain);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -136,8 +136,8 @@ Part by part. Each part ends with a review and its own commit, and nothing is co
 | 3 | Trials: timeout, retries, cache | Done |
 | 4 | Answer pipeline, background jobs, REST API | Done |
 | 5 | Backend unit tests and search check | Done |
-| 6 | Page basics: Tailwind, API client, polling, error tracking | Next |
-| 7 | One answer: the three blocks and their states | |
+| 6 | Page basics: Tailwind, API client, polling, error tracking | Done |
+| 7 | One answer: the three blocks and their states | Next |
 | 8 | Chat: messages, text box, drafts | |
 | 9 | Tabs and chat history | |
 | 10 | Checks in the browser, and fixes | |
@@ -172,6 +172,7 @@ One folder per area and one job per file, in the backend and the frontend.
 | `features/chat/` | Message list, question, text box, drafts |
 | `features/tabs/` | Tab bar and chat history |
 | `lib/` | Error tracking and localStorage |
+| `components/` | Parts shared across the page: header, connection note, crash screen |
 
 One component per file, with its test next to it.
 

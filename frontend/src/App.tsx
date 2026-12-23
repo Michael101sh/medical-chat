@@ -1,31 +1,17 @@
-import { useEffect, useState } from 'react'
+import { ConnectionNotice } from './components/ConnectionNotice'
+import { Header } from './components/Header'
 
-type Health = { status: string; articles: number; claude_key_set: boolean }
-
-// Placeholder that proves the frontend can reach the backend. Replace it.
-function App() {
-  const [health, setHealth] = useState<Health | null>(null)
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((response) => response.json())
-      .then(setHealth)
-      .catch(() => setFailed(true))
-  }, [])
-
+export function App() {
   return (
-    <main>
-      <h1>Medint FS assessment</h1>
-      {failed && <p>Backend is not reachable. Start it on port 8000.</p>}
-      {health && (
-        <p>
-          Backend connected: {health.articles.toLocaleString()} articles, Claude key{' '}
-          {health.claude_key_set ? 'set' : 'missing'}.
+    <div className="flex min-h-dvh flex-col">
+      <Header />
+      <ConnectionNotice />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12">
+        <h1 className="font-reading text-3xl">Ask a treatment question</h1>
+        <p className="text-muted mt-3 max-w-prose">
+          About glioblastoma, type 2 diabetes, heart failure or sepsis.
         </p>
-      )}
-    </main>
+      </main>
+    </div>
   )
 }
-
-export default App

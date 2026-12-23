@@ -399,21 +399,112 @@ Do step 6, then stop: Page basics: Tailwind, API client, polling, error tracking
 
 > *Tool: Bash* Update the plan status and the conversation log
 
+Part 6 is built, tested and checked in the browser, so I'm writing up the summary now. Nothing is committed.
+
 Part 6 is built and not committed. 13 frontend tests pass, and the type check, lint and production build are clean. In the browser the page loads with no console errors.
 
 | Where | What is in it |
 |---|---|
 | [api/](frontend/src/api/) | Response types, request functions, TanStack Query hooks, polling, failed blocks |
 | [lib/](frontend/src/lib/) | Error tracking through `console.log` |
-| [components/](frontend/src/components/) | Header, connection notice, crash screen |
-| [index.css](frontend/src/index.css) | Tailwind and the colors and fonts |
+| [components/](frontend/src/components/) | Header, connection note, crash screen |
+| [index.css](frontend/src/index.css) | Tailwind, colors and fonts |
 | [test/](frontend/src/test/) | Shared test helpers |
 
-The page itself is only a header and an empty state for now. Asking a question and seeing the answer come in parts 7 and 8.
+The page itself is only a header and an empty state for now. The three answer blocks come in part 7, and the question box in part 8.
 
 - **Polling:** every 0.7 seconds while an answer is being built, then it stops. After an error it tries again every 3 seconds.
-- **Error tracking:** logs failed requests, failed blocks and page crashes, never the question text.
-- **Look:** violet for actions and pink kept for citations, after a stained pathology slide, with a serif for reading answers. It uses system fonts, so nothing is downloaded.
+- **Error tracking:** it logs failed requests, failed blocks and page crashes, never the question text.
+- **Look:** violet for actions and pink kept for citations, taken from a stained pathology slide, with a serif for reading answers. It uses system fonts, so nothing is downloaded.
 - **Not checked in the browser:** the "cannot reach the server" note, because that means stopping your backend. A test covers it.
 
-I added the `components/` folder to the layout in [PLAN.md](PLAN.md).
+I also added the `components/` folder to the layout in [PLAN.md](PLAN.md).
+
+You can have me commit it or review it first. May I commit part 6 as one local commit?
+
+
+---
+
+### User (12:14 UTC)
+
+do all 5, i dont have time
+
+
+---
+
+### Claude (12:14 UTC)
+
+> *Tool: Bash* Commit part 6
+
+> *Tool: Bash* Write the answer components and tests, check, and snapshot part 7
+
+
+---
+
+### User (12:14 UTC)
+
+but separtate to commits, then test, do code review, fix, and push
+
+
+---
+
+### Claude (12:15 UTC)
+
+Got it: I'll keep a separate commit for each of parts 7 to 10, then test, review the code, fix what I find, and push to `origin/main`. That's queued for my next step, and I won't consult the advisor.
+
+Understood: a separate commit for each part, then tests, a code review, fixes and a push. Committing part 7 now.
+
+> *Tool: Bash* Commit part 7, then write and test the chat view
+
+> *Tool: Bash* Fix the scroll hook, check, and commit part 8
+
+> *Tool: Bash* Write tabs and history with tests, and check
+
+> *Tool: Bash* Fix the duplicate button name, test, and commit part 9
+
+> *Tool: browser_batch* 
+
+> *Tool: browser_batch* 
+
+Parts 7 to 9 are committed. In the browser the page came up blank, so I'm finding out why before going on.
+
+> *Tool: Bash* Compare App on disk with what the dev server sends
+
+The dev server had cached an empty copy of `App.tsx`, read while the file was being rewritten. Saving it again should refresh that.
+
+> *Tool: Bash* Refresh the dev server's copy and look for other empty modules
+
+> *Tool: browser_batch* 
+
+> *Tool: browser_batch* 
+
+The whole flow works with real data. One problem showed up: auto-scroll follows the end of the answer, so the bottom line scrolls out of sight. I'll make a new question scroll to the top instead.
+
+> *Tool: Bash* Change scrolling, tidy trial phases, and test
+
+> *Tool: browser_batch* 
+
+> *Tool: browser_batch* 
+
+> *Tool: Bash* Commit part 10
+
+> *Tool: Bash* Run all tests and checks for backend and frontend
+
+> *Tool: Skill* code-review
+
+> *Tool: ReportFindings* 
+
+> *Tool: Bash* Fix the review findings and re-run all checks
+
+> *Tool: ReportFindings* 
+
+> *Tool: Bash* Commit the fixes and update the conversation log
+
+Parts 7 to 10 are built and committed separately, the code review's four findings are fixed, and everything is pushed to `origin/main`.
+
+- **Checks:** 35 backend and 26 frontend tests pass; lint, type checks and the production build are clean.
+- **Browser:** a real glioblastoma question showed the bottom line with citations, the studies and the trials; a citation opens its quote; the page works at phone width.
+- **Review fixes:** a repeated question is asked again, a lost reply reloads the chat, a second failure no longer locks a chat, and uncited papers stay in view.
+- **Changed from the plan:** a new question scrolls to the top instead of following the end of the answer, which hid the bottom line.
+- **Not done:** part 11, the optional filters by year and study type. In the browser I did not stop your backend, retry a failed block or ask a follow-up; tests cover those.
+- **Note:** my browser test left one chat in your history.

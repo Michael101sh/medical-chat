@@ -1,0 +1,58 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: medint-fs-mongodb
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  # Web UI for MongoDB at http://localhost:8081 (admin/admin)
+  mongo-express:
+    image: mongo-express:1.0.2
+    container_name: medint-fs-mongo-express
+    ports:
+      - "${MONGO_EXPRESS_PORT:-8081}:8081"
+    environment:
+      ME_CONFIG_MONGODB_SERVER: mongodb
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: admin
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  # Loads data/articles.csv into MongoDB on the first start, then exits
+  data-loader:
+    image: python:3.12-slim
+    container_name: medint-fs-data-loader
+    working_dir: /app
+    volumes:
+      - ./scripts:/app:ro
+      - ./data:/data:ro
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: medint
+    command: sh -c "pip install --quiet --root-user-action=ignore pymongo && python load_data.py"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  # The trials service at http://localhost:8090
+  trials:
+    image: python:3.12-slim
+    container_name: medint-fs-trials
+    working_dir: /app
+    volumes:
+      - ./services/trials:/app:ro
+    ports:
+      - "${TRIALS_PORT:-8090}:8090"
+    command: python -u server.py
+
+volumes:
+  mongo-data:

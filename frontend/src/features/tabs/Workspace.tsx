@@ -1,14 +1,24 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import { CHAT_LIST_LIMIT, useChats } from '../../api/useChats'
 import { ChatView } from '../chat/ChatView'
 import { ChatHistory } from './ChatHistory'
 import { TabBar } from './TabBar'
+import { closeTab, isChatId, openTab } from './tabsState'
 import { useTabs } from './useTabs'
 
-/** History on the side, open chats as tabs, and the chat of the shown tab. */
+/** History on the side, open chats as tabs, and the chat named in the URL. */
 export function Workspace() {
   const { data: chats = [], isPending: listLoading, isSuccess: listLoaded } = useChats()
-  const tabs = useTabs()
+  const { tabs, setTabs, show } = useTabs()
+  const { chatId = '' } = useParams()
+  const navigate = useNavigate()
+  const valid = isChatId(chatId)
+  // The URL decides what is shown; the tabs follow it
+  const { open, active } = valid ? openTab(tabs, chatId) : tabs
+  useEffect(() => {
+    if (valid) show(chatId)
+  }, [valid, chatId, show])
   // Only matters on narrow screens, where the history is behind a button
   const [showHistory, setShowHistory] = useState(false)
   const titleOf = (id: string) => chats.find((chat) => chat.id === id)?.title ?? 'New chat'
@@ -18,10 +28,21 @@ export function Workspace() {
   const isNew =
     listLoading || (listLoaded && chats.length < CHAT_LIST_LIMIT && !chats.some((chat) => chat.id === tabs.active))
 
+  const select = (id: string) => navigate(`/chat/${id}`)
+
   function openFromHistory(id: string) {
-    tabs.select(id)
+    void select(id)
     setShowHistory(false)
   }
+
+  function close(id: string) {
+    const next = closeTab({ open, active }, id)
+    setTabs(next)
+    if (next.active !== active) void select(next.active)
+  }
+
+  // No chat in the URL: go to the one shown last
+  if (!valid) return <Navigate to={`/chat/${tabs.active}`} replace />
 
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
@@ -36,18 +57,18 @@ export function Workspace() {
       <aside
         className={`${showHistory ? 'block max-h-64' : 'hidden'} border-line bg-surface overflow-y-auto border-b md:block md:max-h-none md:w-64 md:shrink-0 md:border-r md:border-b-0`}
       >
-        <ChatHistory chats={chats} active={tabs.active} onSelect={openFromHistory} />
+        <ChatHistory chats={chats} active={active} onSelect={openFromHistory} />
       </aside>
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
         <TabBar
-          open={tabs.open}
-          active={tabs.active}
+          open={open}
+          active={active}
           titleOf={titleOf}
-          onSelect={tabs.select}
-          onClose={tabs.close}
-          onAdd={tabs.add}
+          onSelect={select}
+          onClose={close}
+          onAdd={() => select(crypto.randomUUID())}
         />
-        <ChatView key={tabs.active} chatId={tabs.active} isNew={isNew} listLoading={listLoading} />
+        <ChatView key={active} chatId={active} isNew={isNew} listLoading={listLoading} />
       </main>
     </div>
   )

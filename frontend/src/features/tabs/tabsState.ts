@@ -1,5 +1,9 @@
 export type Tabs = { open: string[]; active: string }
 
+const CHAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export const isChatId = (id: unknown): id is string => typeof id === 'string' && CHAT_ID.test(id)
+
 export function newTabs(): Tabs {
   const id = crypto.randomUUID()
   return { open: [id], active: id }
@@ -8,7 +12,7 @@ export function newTabs(): Tabs {
 export function isTabs(value: unknown): value is Tabs {
   const tabs = value as Tabs | null
   return (
-    Array.isArray(tabs?.open) && tabs.open.every((id) => typeof id === 'string') && tabs.open.includes(tabs.active)
+    Array.isArray(tabs?.open) && tabs.open.every(isChatId) && tabs.open.includes(tabs.active)
   )
 }
 

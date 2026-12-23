@@ -71,6 +71,35 @@ describe('AnswerView', () => {
     show(makeTurn({ studies: { status: 'done', message: null, items: [study('1', null)] } }))
     expect(screen.getByText('Paper 1')).toBeTruthy()
     expect(screen.queryByText(/Also reviewed/)).toBeNull()
+    expect(screen.getByText('Reviewed, not cited')).toBeTruthy()
+  })
+
+  it('explains an empty answer', () => {
+    show(
+      makeTurn({
+        bottom_line: { status: 'empty', stage: null, segments: [], supported: false, message: 'Not covered.' },
+        studies: { status: 'empty', items: [], message: null },
+        trials: { ...makeTurn().trials, status: 'empty', available: 30 },
+      }),
+    )
+    expect(screen.getByText('Not covered.')).toBeTruthy()
+    expect(screen.getByText('No studies to show.')).toBeTruthy()
+    expect(screen.getByText('None of the 30 recruiting trials match this question.')).toBeTruthy()
+  })
+
+  it('retries a failed bottom line and keeps the papers', async () => {
+    const fetch = fakeFetch([202, makeTurn({ active: true })])
+    show(
+      makeTurn({
+        bottom_line: { status: 'failed', stage: null, segments: [], supported: false, message: 'Claude is busy.' },
+        studies: { status: 'done', message: null, items: [study('1', null)] },
+      }),
+    )
+    expect(screen.getByText('Paper 1')).toBeTruthy()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(fetch.mock.calls[0][1]?.body).toBe(JSON.stringify({ target: 'answer' }))
   })
 
   it('warns about an old list and about an answer with no citations', () => {

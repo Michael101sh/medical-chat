@@ -1,10 +1,14 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { useEffect } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeTurn, withQueryClient } from '../../test/fixtures'
 import { Workspace } from './Workspace'
 
-const saved = { id: 'c1', title: 'Saved chat', created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z' }
+const SAVED = '11111111-1111-4111-8111-111111111111'
+const EMPTY = '22222222-2222-4222-8222-222222222222'
+const saved = { id: SAVED, title: 'Saved chat', created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z' }
 
 beforeEach(() => {
   localStorage.clear()
@@ -18,10 +22,50 @@ beforeEach(() => {
   )
 })
 
-const show = () => render(<Workspace />, { wrapper: withQueryClient() })
+let path = ''
+function Location() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    path = pathname
+  }, [pathname])
+  return null
+}
+
+function show(url = '/') {
+  const Query = withQueryClient()
+  return render(
+    <Query>
+      <MemoryRouter initialEntries={[url]}>
+        <Routes>
+          <Route path="/chat/:chatId" element={<Workspace />} />
+          <Route path="*" element={<Workspace />} />
+        </Routes>
+        <Location />
+      </MemoryRouter>
+    </Query>,
+  )
+}
 const tabs = () => within(screen.getByRole('navigation', { name: 'Open chats' }))
 
 describe('tabs', () => {
+  it('starts over if the stored tabs or the URL are not chat IDs', () => {
+    localStorage.setItem('tabs', JSON.stringify({ open: ['junk'], active: 'junk' }))
+    show('/chat/junk')
+    expect(path).toMatch(/^\/chat\/[0-9a-f-]{36}$/)
+  })
+
+  it('puts the shown chat in the URL, and opens a chat from a URL', async () => {
+    show(`/chat/${SAVED}`)
+    const tab = await tabs().findByRole('button', { name: 'Saved chat' })
+    expect(tab.getAttribute('aria-current')).toBe('page')
+
+    await userEvent.click(tabs().getByRole('button', { name: 'Open a new chat' }))
+    expect(path).not.toBe(`/chat/${SAVED}`)
+
+    await userEvent.click(tabs().getByRole('button', { name: 'Saved chat' }))
+    expect(path).toBe(`/chat/${SAVED}`)
+  })
+
   it('adds, closes and remembers them', async () => {
     const first = show()
     await userEvent.click(tabs().getByRole('button', { name: 'Open a new chat' }))
@@ -48,7 +92,7 @@ describe('tabs', () => {
 
   it('does not ask the server about a chat until it has a question', async () => {
     // An empty tab saved earlier, as well as a new one
-    localStorage.setItem('tabs', JSON.stringify({ open: ['old-empty'], active: 'old-empty' }))
+    localStorage.setItem('tabs', JSON.stringify({ open: [EMPTY], active: EMPTY }))
     const turn = makeTurn({ active: true })
     const requested: string[] = []
     vi.stubGlobal(

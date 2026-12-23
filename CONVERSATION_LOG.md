@@ -639,4 +639,92 @@ Yes, commit and push
 
 > *Tool: Bash* Commit the fix and the log, then push
 
-The fix and the updated conversation log are committed and pushed to `origin/main`.
+The fix and the updated conversation log are committed and pushed to `origin/main`, with nothing left uncommitted. Reload the page to get the fix.
+
+
+---
+
+### User (12:29 UTC)
+
+check against the plan whether we missed something, fill the gaps
+
+
+---
+
+### Claude (12:29 UTC)
+
+> *Tool: Bash* Read the plan and the task description
+
+Two gaps so far. The plan says the open chat is in the URL, and it isn't. My review fix also dropped the plan's "Reviewed, not cited" label. A few tests the plan lists are missing too.
+
+> *Tool: Bash* Put the chat in the URL, restore the label, add tests
+
+> *Tool: Bash* Guard against bad chat IDs and re-run checks
+
+Code gaps are filled. Now the by-hand checks from the plan I had skipped: two answers at once, a reload mid-answer, and a follow-up, with real questions (about $0.20).
+
+> *Tool: browser_batch* 
+
+
+---
+
+### User (12:31 UTC)
+
+explain me the code shortly - with general explain of the main files
+
+
+---
+
+### Claude (12:32 UTC)
+
+**Flow:** the page sends a question, the backend saves it and answers in a background job along two parallel paths (papers, then recruiting trials), and the page polls until both are done. MongoDB holds everything, so leaving or reloading loses nothing.\n\n**Backend (`backend/app`)**\n- `api/turns.py`: receives a question or a retry\n- `jobs.py`: runs the background job and resumes it after a restart\n- `pipeline/runner.py`: splits into `answer_step.py` (search, pick, write) and `trials_step.py` (fetch, rank)\n- `search/query.py`: finds candidate papers in MongoDB\n- `claude/client.py` and `prompts.py`: every Claude call and its wording\n- `trials/client.py`: timeout, retries and cache for the unreliable service\n- `db/store.py`: saves and reads chats and turns\n\n**Frontend (`frontend/src`)**\n- `features/tabs/Workspace.tsx`: history, tabs and the chat named in the URL\n- `features/chat/ChatView.tsx` and `Composer.tsx`: messages, text box and drafts\n- `features/answer/AnswerView.tsx`: the bottom line, studies and trials\n- `api/useChat.ts` and `client.ts`: polling and requests
+
+Carrying on with the live checks: both answers were running at once, and the reload kept the half-written one. Next, a follow-up.
+
+> *Tool: browser_batch* 
+
+
+---
+
+### User (12:32 UTC)
+
+did we finished the task per the readme instructions?
+
+
+---
+
+### Claude (12:32 UTC)
+
+The core task is built: a question gets the bottom line, studies and recruiting trials in that order, follow-up questions are supported, and `CONVERSATION_LOG.md` is being kept. The optional filters by year and study type aren't built (you said not now), and the latest gap fixes are still being checked live and aren't committed or pushed yet.
+
+> *Tool: Bash* Record the results in the plan and the log
+
+I checked the plan against the code and filled the gaps. 31 frontend tests pass, and the type check, lint and build are clean.
+
+- **Chat in the URL:** the plan promised this and it was missing. Each chat now has its own `/chat/<id>` address, so reload, back and forward work.
+- **"Reviewed, not cited":** my review fix had dropped this label, and it's back.
+- **Tests:** added for empty answers, retrying a failed bottom line, and bad chat IDs.
+- **Live checks:** two answers ran at once, a reload kept a half-written answer, and a follow-up carried the earlier patient details.
+- **Plan:** it now says how to run the checks, and what I didn't check by hand.
+
+Against the README, the three answer blocks and follow-up questions are done, and the optional filters by year and study type aren't. Before presenting, read a few answers against their abstracts yourself; I only checked the numbers on four of them.
+
+My checks added two chats to your history, on septic shock and heart failure.
+
+You can have me commit and push, or look first. May I commit and push these gap fixes?
+
+
+---
+
+### User (12:33 UTC)
+
+Yes, commit and push
+
+
+---
+
+### Claude (12:33 UTC)
+
+> *Tool: Bash* Commit the gap fixes, plan and log, then push
+
+The gap fixes and the updated plan and log are committed and pushed to `origin/main`.

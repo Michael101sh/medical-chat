@@ -109,7 +109,7 @@ The service answers in 4 to 15 seconds. About 25% of calls fail, and 10% hang fo
 - Returning later shows the saved answer with its date, and a way to refresh trials.
 - A new question scrolls to the top, so the bottom line stays in view while the answer grows. Enter sends, Shift+Enter adds a line.
 - Built with Tailwind CSS and the frontend-design skill.
-- No state management package. TanStack Query holds the server data, and small hooks with localStorage hold tabs and drafts. We look at this again when the page is built.
+- No state management package. TanStack Query holds the server data, the URL holds the open chat, and small hooks with localStorage hold tabs and drafts. Checked again after the page was built: nothing needs one.
 - A small note appears if the backend cannot be reached. The last loaded answer stays on screen and polling keeps trying.
 
 ## 7. Added beyond your list
@@ -178,6 +178,10 @@ One component per file, with its test next to it.
 
 ## 9. How we check it
 
+### Running the checks
+
+In `backend`: `pip install -r requirements-dev.txt`, then `python -m pytest`, `ruff check app tests evals` and `mypy`. In `frontend`: `npm test`, `npm run lint` and `npm run build`.
+
 ### Unit tests
 
 Fast, free and repeatable. Claude and the trials service are replaced by fakes, so no test calls a real one.
@@ -212,12 +216,16 @@ Fast, free and repeatable. Claude and the trials service are replaced by fakes, 
 - **Crash:** the backend was killed mid-answer and restarted, with the trials service unreachable. The answer finished, and only the trials block failed.
 
 **By hand in the browser**
-- Close the chat tab, and the browser, mid-answer and return
-- Stop the backend mid-answer: the page recovers when it is back
-- Restart the backend mid-answer
-- Two tabs with answers running at the same time, and two new chats with separate drafts
-- Trials failing while the bottom line works
-- Read real answers for all four conditions against their abstracts
+
+| Check | Result |
+|---|---|
+| Reload mid-answer and return | The half-written answer is there and finishes |
+| Two answers running at the same time | Both finish, and history marks them as working |
+| A follow-up question | Rewritten with the earlier patient details |
+| Citations, new chats, phone width | Work |
+| Stop or restart the backend mid-answer | Not done in the browser. The restart was checked against the API (above), and tests cover the page's recovery |
+| Trials failing while the bottom line works | Checked against the API (above) and in tests |
+| Answers for all four conditions against their abstracts | Numbers checked on four answers. A clinical reading of them is still worth doing |
 
 ## 10. Models and cost
 

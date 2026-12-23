@@ -107,7 +107,7 @@ The service answers in 4 to 15 seconds. About 25% of calls fail, and 10% hang fo
 - Chosen papers appear before the bottom line is finished. At the end, cited ones are numbered and the rest are folded under "Also reviewed".
 - Citation numbers jump to the study and show the quoted passage.
 - Returning later shows the saved answer with its date, and a way to refresh trials.
-- Auto-scroll stops if the clinician scrolls up. Enter sends, Shift+Enter adds a line.
+- A new question scrolls to the top, so the bottom line stays in view while the answer grows. Enter sends, Shift+Enter adds a line.
 - Built with Tailwind CSS and the frontend-design skill.
 - No state management package. TanStack Query holds the server data, and small hooks with localStorage hold tabs and drafts. We look at this again when the page is built.
 - A small note appears if the backend cannot be reached. The last loaded answer stays on screen and polling keeps trying.
@@ -140,7 +140,7 @@ Part by part. Each part ends with a review and its own commit, and nothing is co
 | 7 | One answer: the three blocks and their states | Done |
 | 8 | Chat: messages, text box, drafts | Done |
 | 9 | Tabs and chat history | Done |
-| 10 | Checks in the browser, and fixes | |
+| 10 | Checks in the browser, and fixes | Done |
 | 11 | *If time permits:* filters by year and study type | |
 
 Frontend unit tests are written in the same part as the code they test.

@@ -2,7 +2,8 @@ import type { Trial } from '../../api/types'
 
 export function TrialItem({ trial }: { trial: Trial }) {
   const facts = [
-    trial.phases.join(', ').replaceAll('PHASE', 'Phase '),
+    // "NA" means the trial has no phase
+    trial.phases.filter((phase) => phase !== 'NA').join(', ').replaceAll('PHASE', 'Phase '),
     trial.enrollment ? `${trial.enrollment} patients` : '',
     trial.countries.join(', '),
   ].filter(Boolean)

@@ -138,7 +138,7 @@ Part by part. Each part ends with a review and its own commit, and nothing is co
 | 5 | Backend unit tests and search check | Done |
 | 6 | Page basics: Tailwind, API client, polling, error tracking | Done |
 | 7 | One answer: the three blocks and their states | Done |
-| 8 | Chat: messages, text box, drafts | |
+| 8 | Chat: messages, text box, drafts | Done |
 | 9 | Tabs and chat history | |
 | 10 | Checks in the browser, and fixes | |
 | 11 | *If time permits:* filters by year and study type | |

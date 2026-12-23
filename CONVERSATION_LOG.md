@@ -727,4 +727,70 @@ Yes, commit and push
 
 > *Tool: Bash* Commit the gap fixes, plan and log, then push
 
-The gap fixes and the updated plan and log are committed and pushed to `origin/main`.
+The gap fixes, the plan and the conversation log are committed and pushed to `origin/main`, with nothing left uncommitted. Only the optional filters by year and study type aren't built.
+
+
+---
+
+### User (12:34 UTC)
+
+still
+
+
+---
+
+### Claude (12:34 UTC)
+
+Let me reproduce it with your exact chat address instead of relying on the tests.
+
+> *Tool: Bash* Check the code the dev server is serving
+
+> *Tool: browser_batch* 
+
+> *Tool: Bash* Compare the file on disk with the served copy
+
+> *Tool: Bash* Add a failing test, fix the check, and re-run everything
+
+> *Tool: browser_batch* 
+
+
+---
+
+### User (12:35 UTC)
+
+remeber the tip from the readme: Watch your Claude API spend. Decide how much text Claude really needs to read
+?
+what is actually happening?
+
+
+---
+
+### Claude (12:36 UTC)
+
+Claude reads only what each step needs: Haiku gets the question, about 60 one-line paper entries (year, type, title) and the trials with their summaries cut to 400 characters, and Opus reads just the up to 10 picked abstracts, which came to $0.055–0.069 per question when measured. My live checks did spend a few real questions, but the current bug check only clicks between chats and asks Claude nothing, and I won't consult the advisor.
+
+> *Tool: Bash* Total the app's Claude spend and update the log
+
+Here's what happened. Clicking "+" from a saved chat still requested the new one, because one check looked at the previously shown tab instead of the chat in the URL. I introduced that when I put the chat in the URL, and my test only started from an empty tab, so it missed it.
+
+It's fixed, with a test that failed before the change and passes now. All 32 frontend tests pass. Reload your page to pick it up.
+
+On Claude spend: the four questions in your database cost $0.26 in total, about $0.064 each. Checking the 404 asked Claude nothing. My earlier test runs and the AI assistant also count against the $50 limit, and this figure doesn't include them.
+
+You can have me commit and push, or try it first. May I commit and push the 404 fix?
+
+
+---
+
+### User (12:36 UTC)
+
+Yes, commit and push
+
+
+---
+
+### Claude (12:37 UTC)
+
+> *Tool: Bash* Commit the fix and the log, then push
+
+The 404 fix and the updated conversation log are committed and pushed to `origin/main`.
